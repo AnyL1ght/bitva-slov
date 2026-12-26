@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<title>Битва слов</title>
+<meta name="claude:search" content="Игра для изучения китайского и английского с нуля в виде боёв с боссами. Игрок идёт по карте из пяти глав и 50 боссов, учит слова волнами, бьёт боссов верными ответами, собирает фразы, повторяет слова, копит монеты и держит серию дней. Есть словарь, магазин, задания дня и рейтинг месяца. Объёмные мультяшные персонажи и мягкий интерфейс мобильной игры. Language learning boss battle, vocabulary RPG with spaced repetition.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Noto+Sans+SC:wght@700&display=swap">
+<style>
+:root{color-scheme:light;--main:#e2432c;--main2:#b52c1b;--soft:#ffe9dc;--ink:#3b1d22;--dim:#7d5a58;--line:#f0ddd2;--paper:#fffaf5;--sky:#f9a27c;--good:#168a52;--good2:#0f6a3e;--bad:#cf2c2c;--bad2:#9c1c1f}
+.en{--main:#2468dc;--main2:#174aa6;--soft:#e2eeff;--ink:#1a2b4a;--dim:#56698a;--line:#dbe5f3;--paper:#f8fbff;--sky:#9ad4ff}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:#3b1d22;color:var(--ink);font:600 17px/1.4 Nunito,"SF Pro Rounded",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font:900 clamp(24px,6.4vw,30px)/1.12 Nunito,"SF Pro Rounded",system-ui,sans-serif;margin:0;letter-spacing:-.01em}p{margin:0}
+img{display:block;max-width:100%;user-select:none}.off{filter:grayscale(1) opacity(.35)}
+button{font:800 17px/1.2 Nunito,"SF Pro Rounded",system-ui,sans-serif;color:var(--ink);background:#fff;border:0;border-radius:18px;min-height:54px;padding:10px 14px;cursor:pointer;box-shadow:inset 0 0 0 2px var(--line),0 4px 0 var(--line);transition:transform .08s;-webkit-tap-highlight-color:transparent}
+button:active{transform:translateY(3px)}button:focus-visible{outline:3px solid var(--main);outline-offset:3px}button:disabled{cursor:default}
+.go{background:var(--main);color:#fff;width:100%;font-size:20px;font-weight:900;min-height:58px;box-shadow:0 5px 0 var(--main2)}
+.go:active{box-shadow:0 2px 0 var(--main2)}.go:disabled{background:var(--line);color:var(--dim);box-shadow:none}
+.zh{font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#app{height:100%;display:flex;flex-direction:column;background:var(--paper);color:var(--ink);position:relative}
+#bar{flex:none;display:flex;align-items:center;gap:8px;padding:8px 14px;background:var(--paper);z-index:3}
+#bar .lang{display:flex;margin-right:auto;background:var(--soft);border-radius:16px;padding:3px}
+#bar .lang button{min-height:44px;padding:6px 11px;font-size:16px;background:none;box-shadow:none;border-radius:13px;color:var(--dim)}
+#bar .lang [aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 2px 6px #0002}
+.stat{display:flex;align-items:center;gap:4px;font-weight:900;font-size:18px;padding:0 2px}.stat img{width:28px;height:28px}
+.rnd{min-height:44px;width:44px;flex:none;padding:0;background:var(--soft);box-shadow:none;border-radius:50%;color:var(--dim);display:grid;place-items:center}
+#view{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column}
+#tabs{flex:none;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:#fff;padding:6px 8px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -1px 0 var(--line)}
+#tabs button{box-shadow:none;background:none;font-size:13px;display:grid;justify-items:center;gap:1px;min-height:62px;padding:4px 2px;color:var(--dim);border-radius:16px}
+#tabs img{width:36px;height:36px}#tabs [aria-current=page]{color:var(--main);background:var(--soft)}
+#tabs button:focus-visible{outline-offset:-3px}
+#map{position:relative;flex:1 0 420px;overflow:hidden;background:var(--sky) var(--bg) center/cover}
+#world{position:absolute;top:0;height:100%;aspect-ratio:3/2;left:50%;transform:translateX(-50%);background:var(--bg) center/100% 100%}
+@media(min-width:760px){#map{flex-basis:440px;background:none}#world{border-radius:28px}}
+.node{position:absolute;width:0;height:0;min-height:0;padding:0;background:none;box-shadow:none}
+.node .pic{position:absolute;left:0;bottom:-16px;width:clamp(80px,22.5vw,118px);transform:translateX(-50%)}
+.node .pic::before,#boss::before,#hero::before{content:"";position:absolute;left:14%;right:14%;bottom:8%;height:13%;border-radius:50%;background:radial-gradient(#3b1d2299,#3b1d2200 70%)}
+.node .pic>img{position:relative;transform-origin:50% 90%}.node[aria-pressed=true] .pic>img:first-of-type{animation:idle 2s ease-in-out infinite}
+.node.lock .pic>img:first-of-type{filter:brightness(0) opacity(.42)}.node .pic .pad{position:absolute;left:32%;top:36%;width:36%}
+.node .tag{position:absolute;left:0;top:12px;transform:translateX(-50%);white-space:nowrap;background:#fff;border-radius:13px;padding:3px 10px;font-size:13px;line-height:1.25;box-shadow:0 3px 8px #3b1d2240}
+.node[aria-pressed=true]{z-index:2}.node[aria-pressed=true] .tag{background:var(--main);color:#fff}
+.medals{display:flex;justify-content:center}.medals img{width:28px;height:28px}.tag .medals img{width:16px;height:16px}
+#chap{flex:none;width:100%;max-width:520px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;padding:0 14px 6px;text-align:center;line-height:1.2}#chap b{display:block;font-weight:900}#chap span{font-size:13px;color:var(--dim)}#chap .rnd{font-size:26px;line-height:1;color:var(--main)}#chap .rnd:disabled{opacity:.3}
+.dock,#panel{flex:none;background:var(--paper);border-radius:28px 28px 0 0;margin-top:-26px;position:relative;z-index:2;box-shadow:0 -8px 24px #3b1d2226}
+.dock{padding:18px}.dock>div{max-width:620px;margin:auto;display:grid;gap:9px}.dock p{color:var(--dim)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.page{width:100%;max-width:680px;margin:0 auto;padding:16px 18px 30px;display:grid;gap:18px;align-content:start}
+.page h2{font-size:21px}.dim{color:var(--dim);font-size:15px}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:14px;color:var(--dim)}
+.week i{display:block;aspect-ratio:1;margin:0 auto 3px;width:100%;max-width:48px;border-radius:50%;background:var(--soft)}.week .on{background:none}.week img{width:100%}
+.task{display:grid;gap:6px}.meter{height:16px;border-radius:8px;background:var(--soft);overflow:hidden}.meter i{display:block;height:100%;border-radius:8px;background:var(--good)}
+.shop{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.shop>div{background:#fff;border-radius:22px;padding:14px;display:grid;gap:6px;justify-items:center;text-align:center;align-content:space-between;box-shadow:inset 0 0 0 2px var(--line)}.shop img{width:84px}.shop button{width:100%;background:var(--soft);box-shadow:0 4px 0 var(--line)}.shop button:disabled{color:var(--dim)}
+.chest{display:grid;grid-template-columns:128px 1fr;gap:12px;align-items:center;background:var(--soft);border-radius:26px;padding:10px 16px 14px 8px}.chest>div{display:grid;gap:10px}.chest .go{font-size:17px}.chest .go:disabled{background:#fff}
+.top{list-style:none;margin:0;padding:0;display:grid;gap:4px}.top li{display:grid;grid-template-columns:34px 1fr auto;gap:8px;padding:13px 14px;border-radius:16px;font-weight:800}.top li:nth-child(-n+3){background:var(--soft)}.top li.me{background:var(--main);color:#fff}
+.words{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.words li{background:#fff;box-shadow:inset 0 0 0 2px var(--line);border-radius:16px;padding:8px 12px;display:grid;grid-template-columns:auto 1fr;gap:0 10px;align-items:center;line-height:1.25}
+.words .w{font-weight:900;font-size:20px;grid-row:span 2}.words .zh{font-size:26px}.words small{font-size:14px;color:var(--dim)}
+.words.en1 li{display:block}.lv{display:flex;gap:3px;grid-column:1/-1;margin-top:7px}.lv i{height:6px;flex:1;border-radius:3px;background:var(--line)}.lv .on{background:var(--good)}
+@media(max-width:380px){.words li{padding:7px 9px;gap:0 7px}.words .zh{font-size:22px}}
+#stage{position:relative;flex:1 1 300px;min-height:285px;overflow:hidden;background:var(--sky)}
+#scene{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 78%}
+#boss{position:absolute;left:60%;bottom:11%;height:min(66%,400px,66vw);aspect-ratio:1;transform:translateX(-50%)}
+#boss img,#hero img{position:absolute;inset:0;width:100%;height:100%;transform-origin:50% 92%}.h{opacity:0}
+#boss .a,#boss .h{animation:idle 2.4s ease-in-out infinite}
+#boss.rage::after{content:"";position:absolute;inset:-6%;z-index:-1;border-radius:50%;background:radial-gradient(#ff3b1fcc,#ff3b1f00 68%)}
+#boss.hit .a{animation:hit .45s .25s,gone 0s .28s forwards}#boss.hit .h{animation:hit .45s .25s,come 0s .28s forwards}
+#boss.atk .a{animation:atk .5s}
+#boss.dead .a{opacity:0}#boss.dead .h{opacity:1;animation:none;transform:translate(2%,-14%) rotate(78deg) scale(.86);transform-origin:50% 60%;transition:transform .6s cubic-bezier(.5,0,.8,.6)}
+#hero{position:absolute;left:max(1%,calc(50% - 330px));bottom:7%;height:min(44%,240px,42vw);aspect-ratio:1;z-index:1}
+#hero.go1 .a{animation:leap .45s}#hero.ouch .a{animation:gone .9s .15s steps(1)}#hero.ouch .h{animation:come .9s .15s steps(1),hit .5s .15s}
+#shot{position:absolute;left:18%;bottom:30%;font:900 28px Nunito,"Noto Sans SC",sans-serif;color:var(--ink);background:#fff;border-radius:16px;padding:4px 14px;box-shadow:0 6px 16px #3b1d2255;opacity:0;white-space:nowrap;pointer-events:none;z-index:3}
+#shot.on{animation:shot .42s ease-in}
+#burst{position:absolute;left:60%;bottom:42%;width:0;height:0;z-index:3}#burst i{position:absolute;width:34px;margin:-17px;opacity:0}#burst.on i{animation:bit .75s .3s ease-out}
+@keyframes gone{to{opacity:0}0%,99%{opacity:0}}@keyframes come{0%,99%{opacity:1}to{opacity:1}}
+@keyframes idle{50%{transform:scale(1.03,.97)}}
+@keyframes hit{20%{transform:translateX(-7%) rotate(-7deg)}55%{transform:translateX(6%) rotate(5deg)}}
+@keyframes atk{45%{transform:scale(1.2) translate(-12%,4%)}}
+@keyframes leap{45%{transform:translate(18%,-18%) rotate(10deg)}}
+@keyframes shot{0%{opacity:1;transform:scale(.6)}90%{opacity:1}100%{opacity:0;transform:translate(22vmin,-10vmin) rotate(12deg) scale(1.1)}}
+@keyframes bit{0%{opacity:1;transform:scale(.4)}70%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(160deg)}}
+#hud{position:absolute;top:10px;left:12px;right:12px;padding:8px 8px 10px 16px;max-width:640px;margin:auto;background:#fffffff0;border-radius:22px;box-shadow:0 6px 18px #3b1d2230;z-index:2}
+#name{font-weight:900;font-size:19px;margin-right:auto}#combo{font-weight:900;color:var(--main)}
+#quit{min-height:44px;width:44px;padding:0;background:var(--soft);box-shadow:none;border-radius:50%;font-size:24px;color:var(--dim)}
+.life{display:flex;align-items:center;gap:10px;margin:4px 8px 0 0}
+#hp{flex:1;height:18px;border-radius:9px;background:var(--line);overflow:hidden}#hp i{display:block;height:100%;border-radius:9px;background:linear-gradient(#fff5,#fff0 55%) var(--main);transition:width .4s}
+#hearts{display:flex}#hearts img{width:24px;height:24px}
+#dmg{position:absolute;left:60%;top:30%;z-index:4;font:900 32px Nunito,sans-serif;color:var(--main);-webkit-text-stroke:8px #fff;paint-order:stroke fill;pointer-events:none;opacity:0;white-space:nowrap;transform:translateX(-50%)}
+#dmg.on{animation:fly 1s .2s}
+@keyframes fly{0%{opacity:0;margin-top:20px}20%{opacity:1}75%{opacity:1}100%{opacity:0;margin-top:-40px}}
+#panel{padding:18px 16px max(18px,env(safe-area-inset-bottom))}#in{max-width:648px;margin:auto;display:grid;gap:12px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.q{text-align:center;display:grid;gap:0}.q span{color:var(--dim)}.q b{font-weight:900;font-size:clamp(28px,8vw,40px);line-height:1.2}
+.q b.zh,.ans .zh{font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;font-weight:700}.q b.zh{font-size:clamp(42px,12vw,60px)}
+.ans{min-height:62px;font-size:18px}.ans .zh{font-size:27px;display:block;line-height:1.2}.ans.cut{opacity:.2}
+.ok{background:var(--good)!important;color:#fff;box-shadow:0 4px 0 var(--good2)}.no{background:var(--bad)!important;color:#fff;box-shadow:0 4px 0 var(--bad2)}
+#slot{min-height:74px;background:var(--soft);border-radius:20px;padding:9px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}
+#bank{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}#bank button:disabled{opacity:.25}
+.note{text-align:center;min-height:25px;font-weight:800}
+.link{background:none;box-shadow:none;min-height:44px;font-size:16px;justify-self:center;color:var(--main)}
+.two .ans:last-child:nth-child(odd){grid-column:1/-1}.one{display:grid;gap:10px}.one .ans{min-height:58px}.one .ans .zh{font-size:24px}.q b.ru{font-size:22px;line-height:1.3}.q b.gap{font-size:clamp(24px,7vw,34px);margin-top:4px}
+.gap i{display:inline-block;width:1.7em;height:1.05em;border-radius:10px;background:var(--soft);box-shadow:inset 0 0 0 2px var(--main);vertical-align:-.14em;margin:0 .12em}
+.ear{justify-self:center;width:84px;height:84px;border-radius:50%;background:var(--main);color:#fff;display:grid;place-items:center;box-shadow:0 5px 0 var(--main2);margin:6px 0 8px}.ear svg{width:44px;height:44px}
+.ex{display:grid;gap:8px}.ex>div{background:var(--soft);border-radius:16px;padding:9px 14px;display:grid}.ex b{font-size:22px;font-weight:900;line-height:1.25}.ex b.zh{font-size:26px}.ex small{font-size:15px;color:var(--dim)}
+h3{font:900 17px/1.2 Nunito,system-ui,sans-serif;margin:14px 0 8px}.mini{width:52px;height:52px}summary small{display:block;font-size:14px;font-weight:600;color:var(--dim)}summary{gap:10px;padding:6px 0}li[data-a]{cursor:pointer}li[data-a]:active{background:var(--soft)}
+details{background:#fff;border-radius:18px;box-shadow:inset 0 0 0 2px var(--line);padding:0 14px}summary{min-height:50px;display:flex;align-items:center;font-weight:800;cursor:pointer}summary::after{content:"+";margin-left:auto;font-size:24px;color:var(--main)}details[open] summary::after{content:"–"}details[open]{padding-bottom:14px}details p{margin-bottom:10px}
+.loot{display:flex;justify-content:space-around;gap:10px;text-align:center;color:var(--dim)}.loot div{display:grid;justify-items:center}.loot b{font-weight:900;font-size:24px;color:var(--ink);line-height:1.1}.loot img{width:54px}
+</style>
+<main id="app">
+<header id="bar"></header>
+<div id="view"><h1 style="padding:20px">Битва слов</h1></div>
+<section id="stage" aria-label="Арена" hidden>
+<img id="scene" alt="">
+<div id="hud"><div class="row"><span id="name"></span><span id="combo"></span><button class="rnd" id="mute2" data-a="mute" aria-label="Без звука"></button><button id="quit" aria-label="Выйти на карту">×</button></div><div class="life"><div id="hp" role="progressbar" aria-label="Здоровье босса"><i></i></div><div id="hearts" role="img"></div></div></div>
+<div id="hero"></div><div id="boss"></div><div id="burst"></div><div id="shot"></div><div id="dmg"></div>
+</section>
+<section id="panel" hidden><div id="in" aria-live="polite"></div></section>
+<nav id="tabs" aria-label="Меню"></nav>
+</main>
+<script src="telegram.js"></script>
+<script src="bosses.js"></script>
+<script>
+{
+// Боссы, слова, правила и фразы лежат в bosses.js
+const mk=(k,o)=>({...o,bosses:window.BOSSES[k].map(b=>({name:b.n,theme:b.th,taunt:b.ta,sp:b.sp,words:b.w,phrases:b.p}))});
+const PACKS={zh:mk('zh',{lang:'zh-CN',title:'Китайский',voice:'zh',ch:['Весна','Лето','Осень','Зима','Ночь']}),en:mk('en',{lang:'en-US',title:'Английский',voice:'en',ch:['Зелёные холмы','Лавандовые поля','Осенняя роща','Снежная долина','Звёздная ночь']})};
+const RULES={zh:window.BOSSES.zh.map(b=>b.r),en:window.BOSSES.en.map(b=>b.r)};
+const LAST=24,CH=5; // боссов на язык минус один, боссов в главе
+const pic=(n,c='')=>`<img src="img/${n}.webp" alt="" class="${c}" draggable="false">`;
+const duo=n=>pic(n+0,'a')+pic(n+1,'h');
+const I={coin:pic('coin'),fire:pic('flame'),medal:f=>pic('star',f?'':'off'),shield:pic('shield'),hint:pic('scroll'),chest:o=>pic(o?'chesto':'chest'),lock:pic('lock','pad')};
+const $=i=>document.getElementById(i),inn=$('in'),KEY='bitva-slov-1',PKEY='bitva-profil-1';
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const plural=(n,a,b,c)=>n%10===1&&n%100!==11?a:n%10>1&&n%10<5&&(n%100<12||n%100>14)?b:c;
+const now=()=>new Date(),day=()=>{const d=now();return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5},month=()=>now().getFullYear()+'-'+(now().getMonth()+1);
+let S={pack:'zh',b:0,screen:'menu',tab:'map'},busy=false,timer=0;
+let G={coins:0,shield:1,hint:1,streak:0,last:0,days:[],done:{},w:{},m:{},t:{},pause:null};
+const P=()=>PACKS[S.pack],B=()=>P().bosses[S.b],zh=()=>S.pack==='zh'?' zh':'';
+const word=id=>P().bosses[id/18|0].words[id%18];
+const RULE=()=>RULES[S.pack][S.b];
+const flat=t=>S.pack==='zh'?t.replaceAll(' ',''):t;
+const read=t=>S.pack==='zh'?t.split(' ').map(x=>{for(const b of P().bosses)for(const w of b.words)if(w[0]===x)return w[1];return x}).join(' '):'';
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(PKEY,JSON.stringify(G))}catch(e){}};
+const today=()=>{if(G.t.d!==day())G.t={d:day(),right:0,combo:0,end:0,chest:0};return G.t};
+const streak=()=>G.last>=day()-1?G.streak:0;
+const due=()=>Object.keys(G.w).filter(k=>k.startsWith(S.pack+':')&&G.w[k].d<=day()).map(k=>+k.split(':')[1]);
+const STEP=[1,1,2,4,8,16];
+const learn=(id,ok)=>{const k=S.pack+':'+id,w=G.w[k]||(G.w[k]={l:0,d:0,t:0});if(!ok){w.l=0;w.d=day()+1;w.t=day()}else if(w.t!==day()){w.l=Math.min(5,w.l+1);w.d=day()+STEP[w.l];w.t=day()}};
+const endDay=()=>{today().end=1;if(G.last!==day()){G.streak=G.last===day()-1?G.streak+1:1;G.last=day();G.days=[...G.days,day()].slice(-14)}};
+const points=n=>{G.m[month()]=(G.m[month()]||0)+n};
+// ---------- звуки: синтез в браузере, без файлов
+let AC=null,OUT=null;
+const tone=(c,o,t,f,g,d,v,type='triangle')=>{const n=c.createOscillator(),a=c.createGain();n.type=type;n.frequency.setValueAtTime(f,t);n.frequency.exponentialRampToValueAtTime(g,t+d);a.gain.setValueAtTime(.0001,t);a.gain.exponentialRampToValueAtTime(v,t+.008);a.gain.exponentialRampToValueAtTime(.0001,t+d);n.connect(a).connect(o);n.start(t);n.stop(t+d+.02)};
+const hiss=(c,o,t,f,g,d,v,type='lowpass')=>{const b=c.createBuffer(1,c.sampleRate*d|0,c.sampleRate),x=b.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=(Math.random()*2-1)*(1-i/x.length);const n=c.createBufferSource(),q=c.createBiquadFilter(),a=c.createGain();n.buffer=b;q.type=type;q.frequency.setValueAtTime(f,t);q.frequency.exponentialRampToValueAtTime(g,t+d);a.gain.value=v;n.connect(q).connect(a).connect(o);n.start(t)};
+const NOTE=[523,587,659,784,880,1047,1175,1319,1568];
+const SND={
+ tap:(c,o,t)=>tone(c,o,t,620,480,.06,.16,'sine'),
+ hit:(c,o,t,n=1)=>{hiss(c,o,t,500,2600,.24,.22,'bandpass');hiss(c,o,t+.26,1400,200,.16,.6);tone(c,o,t+.26,190,55,.2,.7,'sine');const f=NOTE[Math.min(n-1,8)];tone(c,o,t+.3,f,f,.28,.26);tone(c,o,t+.38,f*1.5,f*1.5,.3,.17)},
+ super:(c,o,t)=>{SND.hit(c,o,t,6);tone(c,o,t+.26,110,38,.45,.8,'sine');[784,1047,1319,1568].forEach((f,i)=>tone(c,o,t+.42+i*.06,f,f,.3,.2))},
+ bad:(c,o,t)=>{hiss(c,o,t+.12,700,150,.18,.5);tone(c,o,t+.12,240,150,.2,.32);tone(c,o,t+.3,180,95,.32,.32)},
+ shield:(c,o,t)=>{[1245,1865,2490].forEach(f=>tone(c,o,t+.15,f,f*.99,.6,.13,'sine'));hiss(c,o,t+.15,4000,1500,.1,.25,'highpass')},
+ wave:(c,o,t)=>[523,659,784].forEach((f,i)=>tone(c,o,t+i*.09,f,f,.3,.25)),
+ win:(c,o,t)=>{[523,659,784,1047,784,1047].forEach((f,i)=>tone(c,o,t+[0,.12,.24,.36,.54,.66][i],f,f,i>4?.9:.22,.3));[262,330,392,523].forEach(f=>tone(c,o,t+.66,f,f,1,.14));hiss(c,o,t+.66,6000,3000,.5,.07,'highpass')},
+ lose:(c,o,t)=>[392,349,311,262].forEach((f,i)=>tone(c,o,t+i*.18,f,f*(i>2?.94:1),i>2?.7:.22,.28)),
+ chest:(c,o,t)=>{tone(c,o,t,140,230,.22,.2,'sawtooth');hiss(c,o,t+.2,900,250,.12,.4);[1047,1319,1568,2093,2637].forEach((f,i)=>tone(c,o,t+.26+i*.07,f,f,.4,.17,'sine'))},
+ coin:(c,o,t)=>{tone(c,o,t,988,988,.09,.22);tone(c,o,t+.08,1319,1319,.35,.22)}};
+const bus=c=>{const g=c.createGain(),k=c.createDynamicsCompressor();g.gain.value=.55;g.connect(k).connect(c.destination);return g};
+const play=(n,x)=>{if(G.mute)return;try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();OUT=bus(AC)}if(AC.state==='suspended')AC.resume();SND[n](AC,OUT,AC.currentTime+.01,x)}catch(e){}};
+const spk=()=>`<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.500h3.500L12 5.500v13l-4.500 -4H4z" fill="currentColor"/>${G.mute?'<path d="M16 9.500l5 5M21 9.500l-5 5"/>':'<path d="M15.500 9q2.500 3 0 6M18.500 6.500q4.500 5.500 0 11"/>'}</svg>`;
+const mic=()=>{const b=$('mute2');b.innerHTML=spk();b.setAttribute('aria-pressed',!!G.mute)};
+const canSay=()=>'speechSynthesis'in window&&speechSynthesis.getVoices().some(v=>v.lang.toLowerCase().startsWith(P().voice));
+const say=t=>{if(G.mute||!canSay())return;const u=new SpeechSynthesisUtterance(t);u.lang=P().lang;u.voice=speechSynthesis.getVoices().find(v=>v.lang.toLowerCase().startsWith(P().voice));u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)};
+const run=(id,c)=>{const e=$(id);e.classList.remove('hit','atk','on','go1','ouch');void e.offsetWidth;if(c)e.classList.add(c)};
+const pop=t=>{$('dmg').textContent=t;run('dmg','on')};
+const heart=f=>pic('heart',f?'':'off');
+const medals=n=>`<div class="medals" role="img" aria-label="Медали: ${n} из 3">${[0,1,2].map(i=>I.medal(i<n)).join('')}</div>`;
+const wordList=(ids,lv)=>`<ul class="words ${S.pack==='en'?'en1':''}">${ids.map(i=>{const w=word(i),l=lv&&(G.w[S.pack+':'+i]?.l||0);return`<li ${canSay()?`data-a="word" data-v="${i}" role="button" tabindex="0"`:''}><span class="w${zh()}" lang="${P().lang}">${w[0]}</span> <small>${w[1]}</small><div>${w[2]}</div>${lv?`<div class="lv" role="img" aria-label="Уровень ${l} из 5">${[1,2,3,4,5].map(n=>`<i class="${n<=l?'on':''}"></i>`).join('')}</div>`:''}</li>`}).join('')}</ul>`;
+$('hero').innerHTML=duo('fox');
+
+$('burst').innerHTML=[...Array(12).keys()].map(i=>`<i style="--x:${Math.round(Math.cos(i*.52)*130)}px;--y:${Math.round(Math.sin(i*.52)*110)}px">${I.medal(1)}</i>`).join('');
+// ---------- меню
+const open=b=>b===0||!!G.done[S.pack+(b-1)];
+const POS=[[40.8,79.5],[59.3,62],[41,50.7],[58.9,37.6],[41,22.1]]; // площадки на картинке карты, %
+const TABS=[['map','Карта','mapi'],['book','Словарь','book'],['gift','Награды','chest'],['top','Рейтинг','cup']];
+const PAGE={
+ map(){
+  const c=S.ch??(S.b/CH|0),here=(S.b/CH|0)===c,b=B(),d=due().length,p=G.pause&&G.pause.pack===S.pack&&G.pause.b===S.b&&G.pause.mode!=='train',ok=open(S.b),L=P().bosses,won=L.filter((x,i)=>(i/CH|0)===c&&G.done[S.pack+i]).length;
+  return`<div id="chap"><button class="rnd" id="ch-prev" data-a="chap" data-v="${c-1}" aria-label="Предыдущая глава" ${c?'':'disabled'}>‹</button><div><b>Глава ${c+1}. ${P().ch[c]}</b><span>${won} из ${CH} побеждено</span></div><button class="rnd" id="ch-next" data-a="chap" data-v="${c+1}" aria-label="Следующая глава" ${c<4?'':'disabled'}>›</button></div><div id="map" style="--bg:url(img/${S.pack[0]}m${c}.webp)"><div id="world">${L.slice(c*CH,c*CH+CH).map((x,j)=>{const i=c*CH+j;return`<button class="node ${open(i)?'':'lock'}" id="n${i}" data-a="sel" data-v="${i}" aria-pressed="${i===S.b}" style="left:${POS[j][0]}%;top:${POS[j][1]}%"><span class="pic">${pic(x.sp+0)}${open(i)?'':I.lock}</span><span class="tag">${x.name}${G.done[S.pack+i]?medals(G.done[S.pack+i]):''}</span></button>`}).join('')}</div></div>
+<section class="dock"><div>${here?`<div class="row"><h2>${b.name}</h2>${medals(G.done[S.pack+S.b]||0)}</div><p>${ok?`${b.theme}: 18 слов и правило`:`Тема: ${b.theme.toLowerCase()}. Сначала победи: ${L[S.b-1].name}`}</p><button class="go" id="start" data-a="start" ${ok?'':'disabled'}>${p?'Продолжить бой':G.done[S.pack+S.b]?'Реванш':'В бой'}</button>`:`<h2>Глава ${c+1}. ${P().ch[c]}</h2><p>Боссы ${c*CH+1}–${c*CH+CH}. Нажми на любого, чтобы узнать тему.</p>`}${d?`<button id="train" data-a="train">Повторить ${d} ${plural(d,'слово','слова','слов')}</button>`:''}</div></section>`},
+ book(){
+  const ids=Object.keys(G.w).filter(k=>k.startsWith(S.pack+':')).map(k=>+k.split(':')[1]).sort((a,b)=>a-b),d=due().length;
+  return`<div class="page"><h1>Словарь</h1>${ids.length?`<p>Встретилось ${ids.length} из ${P().bosses.length*18}. Полоска растёт, когда вспоминаешь слово в разные дни, и обнуляется после ошибки.</p>${d?`<button class="go" id="train" data-a="train">Повторить ${d} ${plural(d,'слово','слова','слов')}</button>`:'<p class="dim">На сегодня всё повторено.</p>'}${P().bosses.map((x,i)=>[x,i,ids.filter(w=>(w/18|0)===i)]).filter(x=>x[2].length).reverse().map(([x,i,w],n)=>`<details ${n?'':'open'}><summary>${pic(x.sp+0,'mini')}<span>${x.name}<small>${x.theme}</small></span></summary><h3>${RULES[S.pack][i].t}</h3>${G.done[S.pack+i]?`<p>${RULES[S.pack][i].x}</p>${examples(RULES[S.pack][i])}`:'<p class="dim">Правило откроется в бою.</p>'}<h3>Слова</h3>${wordList(w,1)}</details>`).join('')}`:'<p>Здесь появятся слова из боёв. Начни с первого босса.</p><button class="go" data-a="tab" data-v="map">На карту</button>'}</div>`},
+ gift(){
+  const t=today(),T=[['Верные ответы',t.right,20],['Серия без ошибок',t.combo,5],['Закончить бой или повторение',t.end,1]],all=T.every(x=>x[1]>=x[2]),wd=(now().getDay()+6)%7;
+  return`<div class="page"><div class="row"><h1>${streak()?`${streak()} ${plural(streak(),'день','дня','дней')} подряд`:'Начни серию сегодня'}</h1></div><div class="week">${['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map((n,i)=>{const on=G.days.includes(day()-wd+i);return`<div><i class="${on?'on':''}">${on?I.fire:''}</i>${n}</div>`}).join('')}</div>
+<section class="chest">${I.chest(t.chest)}<div><h2>Сундук дня</h2><button class="go" id="chest" data-a="chest" ${all&&!t.chest?'':'disabled'}>${t.chest?'Открыт, новый завтра':all?'Забрать 50 монет':'Выполни три задания'}</button></div></section>
+${T.map(x=>`<div class="task"><div class="row"><span>${x[0]}</span><b>${Math.min(x[1],x[2])} / ${x[2]}</b></div><div class="meter"><i style="width:${Math.min(100,x[1]/x[2]*100)}%"></i></div></div>`).join('')}
+<h2>Лавка</h2><div class="shop"><div>${I.shield}<b>Щит: ${G.shield}</b><span class="dim">Сам спасёт на последней жизни</span><button id="buy-shield" data-a="buy" data-v="shield" ${G.coins<60?'disabled':''}>60 монет</button></div><div>${I.hint}<b>Подсказка: ${G.hint}</b><span class="dim">Убирает два неверных ответа</span><button id="buy-hint" data-a="buy" data-v="hint" ${G.coins<30?'disabled':''}>30 монет</button></div></div></div>`},
+ top(){
+  const me=G.m[month()]||0,L=[['Панда_77',1840],['Марина К.',1325],['wordhunter',960],['Тимур',610],['Лена',340],['novice',120]].map(x=>({n:x[0],p:x[1]}));L.push({n:'Ты',p:me,me:1});L.sort((a,b)=>b.p-a.p);
+  const d=now(),left=new Date(d.getFullYear(),d.getMonth()+1,0).getDate()-d.getDate()+1;
+  return`<div class="page"><h1>Рейтинг месяца</h1><p>${plural(left,'Остался','Осталось','Осталось')} ${left} ${plural(left,'день','дня','дней')}. Верный ответ даёт 10 очков, победа ещё 100.</p><ol class="top">${L.map((x,i)=>`<li class="${x.me?'me':''}"><span>${i+1}</span><span>${x.n}</span><b>${x.p}</b></li>`).join('')}</ol><p class="dim">Соперники показаны для примера. Настоящий рейтинг скоро появится.</p></div>`}};
+// ---------- бой
+const TOT=()=>S.mode==='train'?S.max:29; // 18 слов + 5 заданий на правило + 3 фразы по 2
+const waveIds=()=>[0,1,2,3,4,5].map(i=>i+S.wave*6+S.b*18);
+const setQueue=()=>{S.queue=S.wave<3?mix(waveIds()):S.wave===3?['r0','r1','r2','r3','r4']:['p0','p1','p2'];S.q=null;S.hearts=5;S.combo=0;S.hp=S.wave<3?29-S.wave*6:S.wave===3?11:6};
+const makeQ=()=>{
+ const id=S.queue[0];
+ if(id[0]==='r'){const t=RULE().q[+id[1]];S.q={type:'gap',id,opts:mix([t[2],...t[3]])};return}
+ if(typeof id==='string'){const f=B().phrases[+id[1]][1].split(' '),extra=mix(B().words.map(w=>w[0]).filter(w=>!f.includes(w)&&!w.includes(' '))).slice(0,2+(S.b/CH|0)/2|0);S.q={type:'phrase',id,bank:mix([...f,...extra]),put:[]};return}
+ const b=id/18|0,n=S.mode==='train'?18:(S.wave+1)*6,pool=mix([...Array(n).keys()].map(i=>i+b*18).filter(i=>i!==id&&(!word(i)[1]||word(i)[1]!==word(id)[1]))).slice(0,3); // 他 и 她 звучат одинаково: вместе не ставим
+ const kinds=!G.mute&&canSay()?['in','out','ear']:['in','out'];
+ S.q={type:kinds[Math.random()*kinds.length|0],id,opts:mix([id,...pool])};
+};
+let drawn='';
+const hud=()=>{
+ const id=S.pack+S.b;if(drawn!==id){$('scene').src=`img/${S.pack[0]}b${S.b/CH|0}.webp`;$('boss').innerHTML=duo(B().sp);drawn=id}
+ const c=$('boss').classList;c.toggle('dead',S.screen==='win');c.toggle('rage',S.mode!=='train'&&S.wave>=3&&S.screen!=='win');
+ $('name').textContent=S.mode==='train'?'Повторение':B().name;$('hp').firstElementChild.style.width=S.hp/TOT()*100+'%';$('hp').setAttribute('aria-valuenow',Math.round(S.hp/TOT()*100));
+ $('combo').textContent=S.combo>1?'Серия '+S.combo:'';
+ $('hearts').innerHTML=[0,1,2,3,4].map(i=>heart(i<S.hearts)).join('');$('hearts').setAttribute('aria-label','Жизни: '+S.hearts);
+};
+const examples=u=>`<div class="ex">${u.ex.map(e=>`<div><b class="${zh()}" lang="${P().lang}">${flat(e[0])}</b>${S.pack==='zh'?`<small>${read(e[0])}</small>`:''}<span>${e[1]}</span></div>`).join('')}</div>`;
+const battle=()=>{
+ hud();
+ if(S.screen==='learn')return S.wave===3?`<span class="dim">Правило</span><h2>${RULE().t}</h2><p>${RULE().x}</p>${examples(RULE())}<button class="go" id="fight" data-a="fight">Понятно, в бой</button>`:S.wave<3?`<h2>${S.wave?'Волна '+(S.wave+1)+': новые удары':'«'+B().taunt+'»'}</h2><p>Запомни шесть слов. ${canSay()?'Нажми на слово, чтобы услышать.':'Каждое станет ударом.'}</p>${wordList(waveIds())}<button class="go" id="fight" data-a="fight">В бой</button>`:`<h2>Последний рывок</h2><p>Собери три фразы из знакомых слов. Каждая бьёт вдвое сильнее.</p><button class="go" id="fight" data-a="fight">Добить босса</button>`;
+ if(S.screen==='fight'){
+  if(!S.q)makeQ();const q=S.q;
+  if(q.type==='phrase')return`<div class="q"><span>Собери фразу</span><b>${B().phrases[+q.id[1]][0]}</b></div><div id="slot">${q.put.map((b,n)=>`<button data-a="unput" data-v="${n}" class="${zh()}">${q.bank[b]}</button>`).join('')}</div><div id="bank">${q.bank.map((w,i)=>`<button id="b${i}" data-a="put" data-v="${i}" class="${zh()}" ${q.put.includes(i)?'disabled':''}>${w}</button>`).join('')}</div><button class="go" id="strike" data-a="strike" ${q.put.length?'':'disabled'}>Удар</button><p class="note" id="note"></p>`;
+  const hintB=G.hint&&!q.cut?`<button class="link" id="hint" data-a="hint">Подсказка (${G.hint})</button>`:'';
+  if(q.type==='gap'){const t=RULE().q[+q.id[1]],whole=!t[1];
+   return`<div class="q"><span>${whole?'Где сказано верно?':'Вставь пропущенное'}</span><b class="ru">${t[0]}</b>${whole?'':`<b class="gap ${zh()}" lang="${P().lang}">${flat(t[1]).replace('_','<i></i>')}</b>${S.pack==='zh'?`<span>${read(t[1]).replace('_','…')}</span>`:''}`}</div><div class="${whole?'one':'two'}">${q.opts.map((o,i)=>{const cut=q.cut?.includes(o);return`<button id="o${i}" class="ans ${cut?'cut':''}" data-a="gap" data-v="${o}" ${cut?'disabled':''}>${o?`<span class="${zh()}" lang="${P().lang}">${flat(o)}</span>${read(o)}`:'ничего не нужно'}</button>`}).join('')}</div><p class="note" id="note"></p>${hintB}`}
+  if(q.type==='ear'&&!q.said){q.said=1;setTimeout(()=>say(word(q.id)[0]),250)}
+  const w=word(q.id),inp=q.type!=='out';
+  return`<div class="q"><span>${q.type==='ear'?'Что ты слышишь?':inp?'Что это значит?':'Как это сказать?'}</span>${q.type==='ear'?`<button class="ear" id="ear" data-a="say" aria-label="Послушать ещё раз">${spk()}</button>`:inp?`<b class="${zh()}" lang="${P().lang}">${w[0]}</b>${w[1]&&S.b<15?`<span>${w[1]}</span>`:''}`:`<b>${w[2]}</b>`}</div><div class="two">${q.opts.map((o,i)=>{const x=word(o),cut=q.cut?.includes(o);return`<button id="o${i}" class="ans ${cut?'cut':''}" data-a="ans" data-v="${o}" ${cut?'disabled':''}>${inp?x[2]:`<span class="${zh()}" lang="${P().lang}">${x[0]}</span>${S.pack==='zh'?x[1]:''}`}</button>`}).join('')}</div><p class="note" id="note"></p>${hintB}`;
+ }
+ if(S.screen==='lose')return S.mode==='train'?`<h2>Не страшно</h2><p>Слова с ошибками вернутся завтра.</p><button class="go" id="home" data-a="home">На карту</button>`:`<h2>${B().name} победил</h2><p>Переиграй только эту волну: прошлые остались за тобой.</p>${S.wave<3?wordList(waveIds()):S.wave===3?`<p>${RULE().x}</p>${examples(RULE())}`:''}<button class="go" id="retry" data-a="retry">Ещё раз</button><button class="link" data-a="home">На карту</button>`;
+ const m=Object.keys(S.miss).map(Number),nx=S.mode!=='train'&&S.b<LAST;
+ return`<h2>${S.mode==='train'?'Слова повторены':B().name+' повержен!'}</h2>${S.mode==='train'?'':medals(S.med||1)}<div class="loot"><div>${I.coin}<b>+${S.gain||0}</b>${plural(S.gain||0,'монета','монеты','монет')}</div><div>${I.fire}<b>${streak()}</b>${plural(streak(),'день','дня','дней')} подряд</div><div>${I.medal(1)}<b>${Math.round(S.right/((S.right+S.wrong)||1)*100)}%</b>точность</div></div>${m.length?`<p>Эти слова вернутся завтра:</p>${wordList(m.slice(0,6))}`:''}<button class="go" id="home" data-a="home" data-v="${nx?S.b+1:S.b}">${nx?'К следующему боссу':'На карту'}</button>`;
+};
+const draw=()=>{
+ busy=false;run('boss');run('hero');const menu=S.screen==='menu';if(menu)for(const i of['shot','burst','dmg'])run(i);$('app').className=S.pack;
+ for(const i of['bar','view','tabs'])$(i).hidden=!menu;$('stage').hidden=$('panel').hidden=menu;
+ if(menu){
+  $('bar').innerHTML=`<div class="lang" role="group" aria-label="Язык">${Object.keys(PACKS).map(k=>`<button id="lang-${k}" data-a="lang" data-v="${k}" aria-pressed="${k===S.pack}" aria-label="${PACKS[k].title}">${k==='zh'?'中文':'English'}</button>`).join('')}</div><span class="stat" aria-label="Дней подряд: ${streak()}">${I.fire}${streak()}</span><span class="stat" aria-label="Монеты: ${G.coins}">${I.coin}${G.coins}</span><button class="rnd" id="mute" data-a="mute" aria-label="Без звука" aria-pressed="${!!G.mute}">${spk()}</button>`;
+  $('view').innerHTML=PAGE[S.tab]();
+  $('tabs').innerHTML=TABS.map(t=>`<button id="tab-${t[0]}" data-a="tab" data-v="${t[0]}" ${t[0]===S.tab?'aria-current="page"':''}>${pic(t[2])}${t[1]}</button>`).join('');
+ }else{inn.innerHTML=battle();mic()}
+ TG.color(S.pack==='en'?'#f8fbff':'#fffaf5');TG.back(menu?null:()=>$('quit').click());
+ save();
+};
+const win=()=>{
+ S.screen='win';TG.buzz('success');play('win');endDay();
+ if(S.mode==='train'){S.gain=10;points(20)}
+ else{const k=S.pack+S.b,first=!G.done[k];S.med=S.wrong<=1?3:S.wrong<=5?2:1;S.gain=(first?40:10)+S.med*10;G.done[k]=Math.max(G.done[k]||0,S.med);points(100)}
+ G.coins+=S.gain;
+};
+const next=()=>{
+ S.q=null;
+ if(S.hearts<=0){S.screen='lose';play('lose')}
+ else if(!S.queue.length){
+  if(S.mode==='train'||S.wave>=4)win();
+  else{const h=S.hearts;S.wave++;setQueue();S.hearts=Math.min(5,h+2);S.screen='learn';play('wave')}}
+ draw();
+};
+const judge=(ok,text,spoken)=>{
+ busy=true;const id=S.queue.shift(),ph=id[0]==='p',num=typeof id==='number',t=today();
+ if(num)learn(id,ok);
+ if(ok){S.right++;S.combo++;S.hp=Math.max(0,S.hp-(ph?2:1));t.right++;t.combo=Math.max(t.combo,S.combo);points(10);
+  TG.buzz('hit');play(ph?'super':'hit',S.combo);$('shot').textContent=spoken;run('shot','on');run('hero','go1');run('boss','hit');run('burst','on');
+  if(S.combo%5===0&&S.hearts<5){S.hearts++;pop('+1 жизнь')}else pop(ph?'Супер-удар!':S.combo>2?'Комбо!':'Удар!')}
+ else{S.wrong++;S.combo=0;if(num)S.miss[id]=1;S.queue.splice(Math.min(2,S.queue.length),0,id);run('boss','atk');run('hero','ouch');
+  if(S.hearts===1&&G.shield){play('shield');G.shield--;pop('Щит спас!')}else{S.hearts--;TG.buzz('error');play('bad');pop('Ой!')}}
+ say(spoken);hud();$('hint')?.remove();
+ const n=$('note');n.textContent=(ok?'Верно: ':'Правильно: ')+text;
+ if(ok)timer=setTimeout(next,1050);else n.insertAdjacentHTML('afterend','<button class="go" id="next" data-a="next">Дальше</button>');
+ const q=S.q;S.q=null;save();S.q=q;
+};
+const fresh=o=>({v:2,pack:S.pack,b:S.b,tab:'map',screen:'learn',wave:0,miss:{},right:0,wrong:0,...o});
+const act={
+ mute:()=>{G.mute=G.mute?0:1;const b=$('mute');if(b){b.innerHTML=spk();b.setAttribute('aria-pressed',!!G.mute)}mic();if(G.mute)window.speechSynthesis?.cancel();else play('coin');save()},
+ lang:v=>{S.pack=v;S.b=0;S.ch=undefined;while(S.b<LAST&&G.done[v+S.b])S.b++;draw()},tab:v=>{S.tab=v;draw();$('view').scrollTop=0},sel:v=>{S.b=+v;S.ch=undefined;draw()},
+ start:()=>{const p=G.pause;if(p&&p.pack===S.pack&&p.b===S.b&&p.mode!=='train')S=p;else{S=fresh();setQueue()}G.pause=null;draw()},
+ train:()=>{const q=mix(due()).slice(0,10);if(!q.length)return;S=fresh({mode:'train',screen:'fight',queue:q,max:q.length,hp:q.length,hearts:5,combo:0,q:null});draw()},
+ home:v=>{S={pack:S.pack,b:v?+v:S.b,screen:'menu',tab:'map'};draw()},
+ chest:()=>{const t=today();if(t.chest)return;t.chest=1;play('chest');G.coins+=50;draw()},
+ buy:v=>{const c=v==='shield'?60:30;if(G.coins<c)return;G.coins-=c;G[v]++;play('coin');draw()},
+ hint:()=>{if(!G.hint||S.q.cut)return;G.hint--;const right=S.q.type==='gap'?RULE().q[+S.q.id[1]][2]:S.q.id;S.q.cut=mix(S.q.opts.filter(o=>o!==right)).slice(0,S.q.opts.length>3?2:1);draw()},
+ fight:()=>{S.screen='fight';draw()},retry:()=>{setQueue();S.screen='fight';draw()},next,
+ ans:(v,b)=>{const q=S.q,w=word(q.id),ok=+v===q.id;inn.querySelectorAll('.ans').forEach(x=>{x.disabled=true;if(+x.dataset.v===q.id)x.classList.add('ok')});if(!ok)b.classList.add('no');judge(ok,`${w[0]}${w[1]?` (${w[1]})`:''} — ${w[2]}`,w[0])},
+ word:v=>say(word(+v)[0]),
+ chap:v=>{S.ch=Math.max(0,Math.min(4,+v));draw()},
+ say:()=>say(word(S.q.id)[0]),
+ gap:(v,b)=>{const t=RULE().q[+S.q.id[1]],ok=v===t[2],full=t[1]?t[1].split(' ').map(x=>x==='_'?t[2]:x).filter(Boolean).join(' '):t[2];inn.querySelectorAll('.ans').forEach(x=>{x.disabled=true;if(x.dataset.v===t[2])x.classList.add('ok')});if(!ok)b.classList.add('no');judge(ok,flat(full),flat(full))},
+ put:v=>{S.q.put.push(+v);draw()},unput:v=>{S.q.put.splice(+v,1);draw()},
+ strike:()=>{const f=B().phrases[+S.q.id[1]],got=S.q.put.map(i=>S.q.bank[i]).join(' '),ok=f.slice(1).includes(got),t=ok?got:f[1],s=S.pack==='zh'?t.replaceAll(' ',''):t;inn.querySelectorAll('button').forEach(x=>x.disabled=true);judge(ok,s,s)}
+};
+$('app').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled||(busy&&b.dataset.a!=='next'&&b.dataset.a!=='mute'))return;if(!['ans','gap','say','word','strike','chest','buy','mute','next'].includes(b.dataset.a))play('tap');act[b.dataset.a](b.dataset.v,b)});
+$('app').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('li[data-a]'))e.target.click()});
+$('quit').addEventListener('click',()=>{if(busy)return;if(S.mode!=='train'&&(S.screen==='learn'||S.screen==='fight'))G.pause=S;act.home()});
+const boot=d=>{
+ let s=d?.S||(d?.screen?d:null),g=d?.G;
+ try{s=s||JSON.parse(localStorage.getItem(KEY));g=g||JSON.parse(localStorage.getItem(PKEY))}catch(e){}
+ if(g)G={...G,...g};
+ const up=o=>{if(o&&o.queue&&o.mode!=='train'&&o.v!==2){if(o.wave===3)o.wave=4;else o.hp+=5;o.q=null;o.v=2}return o}; // бой, начатый до волны с правилом
+ s=up(s);up(G.pause);if(G.ver!==2){for(const k of['zh:26','zh:32','en:32','en:35'])delete G.w[k];G.ver=2}if(s&&!(s.b<=LAST)&&s.b!==undefined)s.b=0
+ if(s&&PACKS[s.pack]&&s.screen){
+  S=s;S.tab=S.tab||'map';
+  if(S.b===undefined){S.b=0;if(S.screen==='win'){G.done[S.pack+0]=S.wrong<=1?3:S.wrong<=5?2:1;S.screen='menu'}if(S.screen==='home')S.screen='menu'} // сохранение из первой версии
+ }
+ if(S.screen==='fight'&&!S.q&&(S.hearts<=0||!S.queue.length))next();else draw();TG.start()};
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({S:busy?{...S,q:null}:S,G}));
+if(hot?.ready)hot.ready(boot);else boot(hot?.data);
+}
+</script></body></html>
